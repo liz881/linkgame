@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="100" fill="#1A0A00"/>
+  <defs>
+    <filter id="glow"><feGaussianBlur stdDeviation="5" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>
+  <!-- 棋盘格子 -->
+  <rect x="120" y="120" width="272" height="272" rx="16" fill="none" stroke="#8B6914" stroke-width="6" opacity="0.6"/>
+  <line x1="206" y1="120" x2="206" y2="392" stroke="#8B6914" stroke-width="3" opacity="0.4"/>
+  <line x1="292" y1="120" x2="292" y2="392" stroke="#8B6914" stroke-width="3" opacity="0.4"/>
+  <line x1="378" y1="120" x2="378" y2="392" stroke="#8B6914" stroke-width="3" opacity="0.4"/>
+  <line x1="120" y1="206" x2="392" y2="206" stroke="#8B6914" stroke-width="3" opacity="0.4"/>
+  <line x1="120" y1="292" x2="392" y2="292" stroke="#8B6914" stroke-width="3" opacity="0.4"/>
+  <line x1="120" y1="378" x2="392" y2="378" stroke="#8B6914" stroke-width="3" opacity="0.4"/>
+  <!-- 连线 -->
+  <g filter="url(#glow)">
+    <path d="M 163 249 L 249 249 L 249 335 L 335 335" fill="none" stroke="#F0D060" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <!-- 两个高亮棋子 -->
+  <rect x="140" y="225" width="46" height="48" rx="8" fill="#3C2415" stroke="#F0D060" stroke-width="4"/>
+  <text x="163" y="258" text-anchor="middle" font-size="30">🌸</text>
+  <rect x="312" y="310" width="46" height="48" rx="8" fill="#3C2415" stroke="#F0D060" stroke-width="4"/>
+  <text x="335" y="343" text-anchor="middle" font-size="30">🌸</text>
+</svg>

@@ -1,0 +1,13 @@
+{
+  "name": "连连看",
+  "short_name": "连连看",
+  "description": "经典连连看益智小游戏——中国风视觉，零依赖，打开即玩",
+  "start_url": ".",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0D0500",
+  "theme_color": "#C8963E",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

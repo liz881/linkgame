@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>连连看 - Mahjong Connect</title>
+  <link rel="stylesheet" href="style.css">
+  <!-- PWA -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0D0500">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="连连看">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+</head>
+<body>
+  <div id="app">
+    <!-- 主游戏容器 -->
+    <div id="game-container">
+      <!-- 标题 -->
+      <header id="header">
+        <h1 id="title">连连看</h1>
+        <p id="subtitle">Mahjong Connect</p>
+      </header>
+
+      <!-- 信息面板 -->
+      <div id="info-panel">
+        <div class="info-box" id="score-box">
+          <span class="info-label">🏆 分数</span>
+          <span class="info-value" id="score-value">0</span>
+        </div>
+        <div class="info-box" id="timer-box">
+          <span class="info-label">⏱ 时间</span>
+          <span class="info-value" id="timer-value">05:00</span>
+        </div>
+        <div class="info-box" id="moves-box">
+          <span class="info-label">🧩 剩余</span>
+          <span class="info-value" id="moves-value">80</span>
+        </div>
+        <div class="info-box" id="combo-box">
+          <span class="info-label">🔥 连击</span>
+          <span class="info-value" id="combo-value">-</span>
+        </div>
+      </div>
+
+      <!-- 棋盘区域 -->
+      <div id="board-wrapper">
+        <canvas id="path-canvas"></canvas>
+        <div id="board-grid"></div>
+      </div>
+
+      <!-- 操作按钮 -->
+      <div id="controls">
+        <button id="btn-start" class="ctrl-btn primary-btn">
+          <span class="btn-icon">▶️</span> 开始
+        </button>
+        <button id="btn-pause" class="ctrl-btn" disabled>
+          <span class="btn-icon">⏸️</span> 暂停
+        </button>
+        <button id="btn-hint" class="ctrl-btn">
+          <span class="btn-icon">💡</span> 提示
+        </button>
+        <button id="btn-shuffle" class="ctrl-btn">
+          <span class="btn-icon">🔀</span> 重排
+        </button>
+        <button id="btn-restart" class="ctrl-btn">
+          <span class="btn-icon">🔄</span> 重新开始
+        </button>
+        <button id="btn-history" class="ctrl-btn">
+          <span class="btn-icon">📋</span> 记录
+        </button>
+      </div>
+
+      <!-- 难度选择 -->
+      <div id="difficulty">
+        <span id="diff-label">棋盘大小：</span>
+        <button class="diff-btn" data-size="small">6×8 简单</button>
+        <button class="diff-btn active" data-size="medium">8×10 中等</button>
+        <button class="diff-btn" data-size="large">10×10 困难</button>
+      </div>
+    </div>
+
+    <!-- 弹窗：无路可走 -->
+    <div id="overlay-stuck" class="overlay hidden">
+      <div class="modal">
+        <h2>😵 无路可走！</h2>
+        <p>没有可以连通的棋子了</p>
+        <p class="penalty-hint">💡 使用重排来继续游戏</p>
+        <div class="modal-buttons">
+          <button id="btn-stuck-shuffle" class="modal-btn primary">🔀 重排 Shuffle</button>
+          <button id="btn-stuck-restart" class="modal-btn secondary">🔄 重新开始</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 弹窗：胜利 -->
+    <div id="overlay-win" class="overlay hidden">
+      <div class="modal celebration">
+        <h2>🎉 恭喜通关！</h2>
+        <p>你清空了所有棋子！</p>
+        <div class="final-stats">
+          <p>最终得分：<span id="win-score" class="final-score-value">0</span></p>
+          <p>剩余时间奖励：<span id="win-time-bonus">+0</span></p>
+        </div>
+        <button id="btn-win-restart" class="modal-btn primary">🔄 再来一局</button>
+      </div>
+    </div>
+
+    <!-- 弹窗：时间到 -->
+    <div id="overlay-gameover" class="overlay hidden">
+      <div class="modal">
+        <h2>⌛ 时间到！</h2>
+        <p>别灰心，再试一次吧~</p>
+        <div class="final-stats">
+          <p>最终得分：<span id="lose-score" class="final-score-value">0</span></p>
+        </div>
+        <button id="btn-lose-restart" class="modal-btn primary">🔄 再来一局</button>
+      </div>
+    </div>
+
+    <!-- 暂停遮盖层（覆盖棋盘） -->
+    <div id="overlay-pause" class="board-overlay hidden">
+      <div class="board-overlay-content">
+        <h2>⏸️ 游戏暂停</h2>
+        <p>棋盘已隐藏，点击继续</p>
+        <button id="btn-resume" class="modal-btn primary">▶️ 继续游戏</button>
+      </div>
+    </div>
+
+    <!-- 准备就绪遮盖层 -->
+    <div id="overlay-ready" class="board-overlay">
+      <div class="board-overlay-content">
+        <h2>🎮 连连看</h2>
+        <p>匹配相同图标，用 ≤2 个拐角的路径连接消除</p>
+        <button id="btn-ready-start" class="modal-btn primary">▶️ 开始游戏</button>
+      </div>
+    </div>
+
+    <!-- 弹窗：历史记录 -->
+    <div id="overlay-history" class="overlay hidden">
+      <div class="modal history-modal">
+        <h2>📋 历史记录</h2>
+        <div id="history-filter">
+          <button class="diff-btn hist-filter active" data-filter="all">全部</button>
+          <button class="diff-btn hist-filter" data-filter="small">简单</button>
+          <button class="diff-btn hist-filter" data-filter="medium">中等</button>
+          <button class="diff-btn hist-filter" data-filter="large">困难</button>
+        </div>
+        <div id="history-list">
+          <p class="history-empty">暂无记录，快去玩一局吧~</p>
+        </div>
+        <div id="history-actions">
+          <button id="btn-clear-history" class="modal-btn secondary">🗑️ 清空记录</button>
+          <button id="btn-close-history" class="modal-btn primary">关闭</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 撒花容器 -->
+    <div id="confetti-container"></div>
+  </div>
+
+  <script src="game.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+    }
+  </script>
+</body>
+</html>
